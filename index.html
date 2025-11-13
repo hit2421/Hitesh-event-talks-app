@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #0056b3;
+        }
+        #search-box {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .schedule-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .time {
+            font-weight: bold;
+            color: #0056b3;
+            width: 120px;
+            display: inline-block;
+        }
+        .talk-details {
+            display: inline-block;
+            width: calc(100% - 130px);
+        }
+        .talk-title {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .speakers {
+            color: #555;
+            font-style: italic;
+        }
+        .categories {
+            margin-top: 5px;
+        }
+        .category {
+            display: inline-block;
+            background: #007bff;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+        .description {
+            margin-top: 5px;
+            color: #666;
+        }
+        .break {
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tech Talks Today</h1>
+            <p>A one-day event filled with insightful technical talks.</p>
+        </header>
+
+        <input type="text" id="search-box" placeholder="Search by category (e.g., AI, Web Development)...">
+
+        <div id="schedule"></div>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                "title": "The Future of Artificial Intelligence",
+                "speakers": ["Dr. Evelyn Reed"],
+                "categories": ["AI", "Machine Learning"],
+                "duration": 60,
+                "description": "A deep dive into the future of AI and its impact on society."
+            },
+            {
+                "title": "Building Scalable Web Applications",
+                "speakers": ["John Smith", "Jane Doe"],
+                "categories": ["Web Development", "Scalability"],
+                "duration": 60,
+                "description": "Learn how to build web applications that can handle millions of users."
+            },
+            {
+                "title": "Cybersecurity in 2025",
+                "speakers": ["Dr. Alan Grant"],
+                "categories": ["Cybersecurity", "Security"],
+                "duration": 60,
+                "description": "An overview of the latest trends and threats in cybersecurity."
+            },
+            {
+                "title": "The Power of Quantum Computing",
+                "speakers": ["Dr. Ian Malcolm"],
+                "categories": ["Quantum Computing", "Science"],
+                "duration": 60,
+                "description": "Exploring the potential of quantum computing to solve some of the world's most complex problems."
+            },
+            {
+                "title": "Frontend Frameworks: A Comparative Analysis",
+                "speakers": ["Sarah Connor"],
+                "categories": ["Web Development", "Frontend"],
+                "duration": 60,
+                "description": "A detailed comparison of the most popular frontend frameworks: React, Vue, and Angular."
+            },
+            {
+                "title": "DevOps and Continuous Delivery",
+                "speakers": ["Kyle Reese"],
+                "categories": ["DevOps", "CI/CD"],
+                "duration": 60,
+                "description": "Best practices for implementing DevOps and continuous delivery in your organization."
+            }
+        ];
+
+        function formatTime(date) {
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function generateSchedule(filter = '') {
+            const scheduleElement = document.getElementById('schedule');
+            scheduleElement.innerHTML = '';
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0);
+
+            let talkIndex = 0;
+            const filteredTalks = talks.filter(talk => 
+                filter === '' || talk.categories.some(cat => cat.toLowerCase().includes(filter.toLowerCase()))
+            );
+
+            const scheduleItems = [];
+
+            // Talk 1, 2, 3
+            for (let i = 0; i < 3; i++) {
+                if (talkIndex < talks.length) {
+                    scheduleItems.push({ time: new Date(currentTime), talk: talks[talkIndex] });
+                    currentTime.setMinutes(currentTime.getMinutes() + talks[talkIndex].duration);
+                    if (i < 2) {
+                         scheduleItems.push({ time: new Date(currentTime), break: 'Transition' });
+                         currentTime.setMinutes(currentTime.getMinutes() + 10);
+                    }
+                    talkIndex++;
+                }
+            }
+
+            // Lunch Break
+            scheduleItems.push({ time: new Date(currentTime), break: 'Lunch Break' });
+            currentTime.setMinutes(currentTime.getMinutes() + 60);
+
+            // Talk 4, 5, 6
+            for (let i = 0; i < 3; i++) {
+                if (talkIndex < talks.length) {
+                    scheduleItems.push({ time: new Date(currentTime), talk: talks[talkIndex] });
+                    currentTime.setMinutes(currentTime.getMinutes() + talks[talkIndex].duration);
+                    if (i < 2) {
+                        scheduleItems.push({ time: new Date(currentTime), break: 'Transition' });
+                        currentTime.setMinutes(currentTime.getMinutes() + 10);
+                    }
+                    talkIndex++;
+                }
+            }
+            
+            scheduleItems.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('schedule-item');
+
+                let startTime = formatTime(item.time);
+                let endTime;
+
+                if (item.talk) {
+                    endTime = new Date(item.time);
+                    endTime.setMinutes(endTime.getMinutes() + item.talk.duration);
+                    endTime = formatTime(endTime);
+                } else if (item.break === 'Lunch Break') {
+                    endTime = new Date(item.time);
+                    endTime.setMinutes(endTime.getMinutes() + 60);
+                    endTime = formatTime(endTime);
+                } else { // Transition
+                    endTime = new Date(item.time);
+                    endTime.setMinutes(endTime.getMinutes() + 10);
+                    endTime = formatTime(endTime);
+                }
+
+
+                if (item.talk) {
+                    const isVisible = filter === '' || item.talk.categories.some(cat => cat.toLowerCase().includes(filter.toLowerCase()));
+                    if(isVisible) {
+                        itemElement.innerHTML = `
+                            <span class="time">${startTime} - ${endTime}</span>
+                            <div class="talk-details">
+                                <div class="talk-title">${item.talk.title}</div>
+                                <div class="speakers">By: ${item.talk.speakers.join(', ')}</div>
+                                <div class="description">${item.talk.description}</div>
+                                <div class="categories">
+                                    ${item.talk.categories.map(cat => `<span class="category">${cat}</span>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        return;
+                    }
+                } else { // Break or Transition
+                    itemElement.innerHTML = `
+                        <span class="time">${startTime} - ${endTime}</span>
+                        <div class="talk-details">
+                            <div class="break">${item.break}</div>
+                        </div>
+                    `;
+                }
+                scheduleElement.appendChild(itemElement);
+            });
+        }
+
+        document.getElementById('search-box').addEventListener('input', (e) => {
+            generateSchedule(e.target.value);
+        });
+
+        // Initial generation of the schedule
+        generateSchedule();
+
+    </script>
+
+</body>
+</html>
